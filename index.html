@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>محاكي اليمن — طريق حرض – ذمار 3D</title>
+<title>محاكي اليمن — منير الحارقة</title>
 <style>
   :root {
     --navy-950: #040811;
     --navy-900: #070d1a;
-    --navy-800: #0e1c36;
+    --navy-800: #0f1d38;
+    --gold-600: #9a7416;
     --gold-500: #d4af37;
     --gold-400: #f6df8c;
     --text: #f8fafc;
-    --muted: #9fb0c7;
+    --muted: #cbd5e1;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -23,12 +24,19 @@
   }
   #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-  /* Top Route Progress Bar (like the screenshot) */
+  .film-grade {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9;
+    background:
+      radial-gradient(circle at center, transparent 58%, rgba(8, 11, 16, 0.45) 100%),
+      linear-gradient(180deg, rgba(255, 245, 224, 0.05) 0%, transparent 25%, transparent 78%, rgba(4, 8, 17, 0.35) 100%);
+  }
+
+  /* Top Route Progress Bar */
   .route-bar-wrap {
     position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25;
-    width: min(680px, calc(100vw - 24px));
+    width: min(720px, calc(100vw - 24px));
     background: rgba(7, 13, 26, 0.78);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    border: 1px solid rgba(212, 175, 55, 0.5);
     backdrop-filter: blur(12px);
     border-radius: 18px; padding: 8px 14px;
     display: flex; flex-direction: column; gap: 6px;
@@ -55,42 +63,42 @@
     display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
   }
 
-  /* Compact Top-Right Speed & Progress HUD */
+  /* Speed & Market Status */
   .hud-right {
-    position: fixed; top: 86px; left: 14px; z-index: 24;
+    position: fixed; top: 88px; left: 14px; z-index: 24;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .speed-card {
-    background: rgba(7, 13, 26, 0.84);
+    background: rgba(7, 13, 26, 0.82);
     border: 1px solid rgba(212, 175, 55, 0.55);
     backdrop-filter: blur(10px);
-    border-radius: 16px; padding: 8px 12px; min-width: 114px;
+    border-radius: 16px; padding: 8px 12px; min-width: 124px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .speed-num { font-size: 26px; font-weight: 900; color: var(--gold-400); line-height: 1; font-variant-numeric: tabular-nums; }
   .speed-lbl { font-size: 10px; color: var(--muted); }
   .prog-pill {
-    background: rgba(7, 13, 26, 0.78);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    border-radius: 12px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: var(--gold-400);
+    background: rgba(7, 13, 26, 0.8);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    border-radius: 12px; padding: 6px 10px; font-size: 11px; font-weight: 800; color: var(--gold-400);
     text-align: center;
   }
 
-  /* Quick Action Buttons (Top-Right corner) */
+  /* Quick Controls */
   .quick-actions {
-    position: fixed; top: 86px; right: 14px; z-index: 26;
+    position: fixed; top: 88px; right: 14px; z-index: 26;
     display: flex; flex-direction: column; gap: 6px;
   }
   .qbtn {
     width: 38px; height: 38px; border-radius: 12px;
-    background: rgba(7, 13, 26, 0.86);
-    border: 1px solid rgba(212, 175, 55, 0.5);
+    background: rgba(7, 13, 26, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.55);
     color: var(--gold-400); font-size: 15px; font-weight: 900;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
-  .qbtn:hover { background: rgba(212, 175, 55, 0.18); }
+  .qbtn:hover { background: rgba(212, 175, 55, 0.22); }
 
-  /* Steering Arrows (Bottom-Left) */
+  /* Steering Arrows */
   .steer-pad {
     position: fixed; bottom: 20px; left: 18px; z-index: 26;
     display: flex; gap: 12px;
@@ -98,22 +106,22 @@
   .steer-btn {
     width: 68px; height: 68px; border-radius: 50%;
     background: rgba(7, 13, 26, 0.76);
-    border: 2px solid rgba(255, 255, 255, 0.75);
+    border: 2px solid rgba(246, 223, 140, 0.82);
     color: #fff; font-size: 28px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,0.45);
   }
-  .steer-btn:active, .steer-btn.active { background: var(--gold-500); color: #060b14; border-color: var(--gold-400); }
+  .steer-btn:active, .steer-btn.active { background: var(--gold-500); color: #060b14; }
 
-  /* Horn + Pedals (Bottom-Right) */
+  /* Horn + Pedals */
   .pedal-cluster {
     position: fixed; bottom: 18px; right: 18px; z-index: 26;
     display: flex; align-items: flex-end; gap: 12px;
   }
   .horn-btn {
     width: 58px; height: 58px; border-radius: 50%;
-    background: rgba(7, 13, 26, 0.84);
-    border: 1.5px solid rgba(212, 175, 55, 0.65);
+    background: rgba(7, 13, 26, 0.86);
+    border: 1.5px solid rgba(212, 175, 55, 0.68);
     color: var(--gold-400); font-size: 22px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
@@ -136,35 +144,66 @@
   .pedal-ribs { width: 78%; display: flex; flex-direction: column; gap: 5px; }
   .pedal-ribs i { display: block; height: 4px; border-radius: 999px; background: rgba(4, 8, 17, 0.65); }
 
-  /* Garage / Start Modal */
+  /* Luxury Photorealistic Front Overlay */
   .overlay {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at top, rgba(22, 43, 82, 0.92), rgba(4, 8, 17, 0.98));
-    backdrop-filter: blur(10px);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background:
+      linear-gradient(180deg, rgba(4, 8, 17, 0.68) 0%, rgba(4, 8, 17, 0.86) 55%, rgba(4, 8, 17, 0.96) 100%),
+      radial-gradient(circle at 75% 22%, rgba(246, 223, 140, 0.22), transparent 42%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310223d'/%3E%3Cstop offset='55%25' stop-color='%23334e75'/%3E%3Cstop offset='100%25' stop-color='%238c6d46'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23sky)'/%3E%3Cpolygon points='0,620 260,420 520,560 820,360 1180,530 1440,390 1600,480 1600,900 0,900' fill='%231b2638' opacity='0.78'/%3E%3Cpolygon points='0,760 420,610 960,690 1600,590 1600,900 0,900' fill='%232c241b' opacity='0.88'/%3E%3Cpolygon points='620,900 980,900 845,585 755,585' fill='%23151c26'/%3E%3C/svg%3E") center/cover no-repeat;
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    overflow-y: auto;
   }
   .overlay.hidden { display: none; }
   .modal {
-    width: 100%; max-width: 780px;
-    background: linear-gradient(180deg, rgba(11, 22, 44, 0.96), rgba(5, 9, 19, 0.99));
-    border: 1px solid rgba(212, 175, 55, 0.65);
-    border-radius: 28px; padding: 24px;
-    box-shadow: 0 32px 85px rgba(0,0,0,0.85);
+    width: 100%; max-width: 880px;
+    background: linear-gradient(180deg, rgba(10, 20, 40, 0.92), rgba(5, 9, 19, 0.97));
+    border: 1px solid rgba(212, 175, 55, 0.72);
+    box-shadow: inset 0 1px 0 rgba(246, 223, 140, 0.4), 0 36px 95px rgba(0,0,0,0.9);
+    border-radius: 30px; padding: 26px;
+    position: relative; overflow: hidden;
   }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .modal-head h1 { font-size: 24px; color: var(--gold-400); }
-  .modal-head p { font-size: 13px; color: var(--muted); }
+  .modal::before {
+    content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+  }
+  .hero-banner {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 20px; border-radius: 22px; margin-bottom: 18px;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background:
+      linear-gradient(90deg, rgba(4, 8, 17, 0.92) 0%, rgba(10, 20, 40, 0.72) 55%, rgba(212, 175, 55, 0.16) 100%);
+  }
+  .hero-badge {
+    display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.6px;
+    color: #060b14; background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+    padding: 3px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: clamp(28px, 4.5vw, 42px); font-weight: 900; line-height: 1.12;
+    background: linear-gradient(180deg, #fff9e0, var(--gold-400), var(--gold-500));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .creator-sign {
+    margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--gold-400);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
   .btn {
-    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
-    color: #060b14; border: none; border-radius: 14px; padding: 10px 18px;
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500) 60%, var(--gold-600));
+    color: #060b14; border: none; border-radius: 14px; padding: 11px 20px;
     font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(212, 175, 55, 0.35);
   }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .card {
-    background: rgba(7, 13, 26, 0.92); border: 1px solid rgba(212, 175, 55, 0.28);
-    border-radius: 18px; padding: 14px; cursor: pointer;
+    background: rgba(7, 13, 26, 0.92); border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 18px; padding: 14px; cursor: pointer; transition: 0.15s;
   }
-  .card.active { border-color: var(--gold-400); box-shadow: 0 0 0 1px var(--gold-400); }
+  .card:hover { border-color: var(--gold-400); transform: translateY(-1px); }
+  .card.active { border-color: var(--gold-400); box-shadow: inset 0 0 0 1px rgba(246,223,140,0.4), 0 10px 24px rgba(212,175,55,0.18); }
   .card strong { display: block; font-size: 14px; color: var(--text); }
   .card span { font-size: 12px; color: var(--muted); }
   .hint { font-size: 12px; color: var(--muted); }
@@ -172,22 +211,21 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div class="film-grade"></div>
 
-  <!-- Route Progress Bar (Haradh - Dhamar style) -->
   <div class="route-bar-wrap">
     <div class="route-top">
-      <span>محاكي اليمن — حرض – ذمار</span>
+      <span>محاكا يمنية — منير الحارقة</span>
       <span class="turn-chip" id="turnChip">↱ 2.3 كم</span>
       <span id="hudClock">00:00.0</span>
     </div>
     <div class="route-track"><div class="route-fill" id="routeFill"></div></div>
     <div class="route-meta">
       <span id="distDone">0.00 / 85.40 كم</span>
-      <span id="routeStatus">م 38 • قائم بالخط</span>
+      <span id="routeStatus">حرض – ذمار • سوق وأسواق نشطة</span>
     </div>
   </div>
 
-  <!-- Compact Speed & Progress -->
   <div class="hud-right">
     <div class="speed-card">
       <div>
@@ -199,36 +237,35 @@
         <div style="color:var(--muted); font-size:10px;">التقدم</div>
       </div>
     </div>
-    <div class="prog-pill" id="stationTag">محطة حاتم • طريق اليمن</div>
+    <div class="prog-pill" id="stationTag">منير الحارقة • محطة حاتم</div>
   </div>
 
-  <!-- Quick Controls -->
   <div class="quick-actions">
     <button class="qbtn" id="btnCam" title="تغيير الكاميرا">📷</button>
+    <button class="qbtn" id="btnTime" title="إضاءة اليوم">☀</button>
     <button class="qbtn" id="btnSound" title="الصوت">🔊</button>
     <button class="qbtn" id="btnGarage" title="المرآب">⚙</button>
   </div>
 
-  <!-- Left Steering -->
   <div class="steer-pad">
     <button class="steer-btn" id="btnLeft">&lt;</button>
     <button class="steer-btn" id="btnRight">&gt;</button>
   </div>
 
-  <!-- Right Horn + Pedals -->
   <div class="pedal-cluster">
     <button class="horn-btn" id="btnHorn" title="بوري">📢</button>
     <div class="pedal pedal-brake" id="btnBrake"><div class="pedal-ribs"><i></i><i></i><i></i></div></div>
     <div class="pedal pedal-gas" id="btnGas"><div class="pedal-ribs"><i></i><i></i><i></i><i></i><i></i></div></div>
   </div>
 
-  <!-- Garage Modal -->
   <div class="overlay" id="garageOverlay">
     <div class="modal">
-      <div class="modal-head">
+      <div class="hero-banner">
         <div>
-          <h1>محاكي اليمن — حرض – ذمار 3D</h1>
-          <p>شاص غمارة مع الإطار الاحتياطي في الحوض • لوحة "أجرة" يمنية • محطات وقود ومبانٍ على جانبي الطريق</p>
+          <div class="hero-badge">ROYAL PHOTOREALISTIC EDITION</div>
+          <div class="hero-title">محاكا يمنية</div>
+          <div class="creator-sign">✦ منير الحارقة</div>
+          <p class="hero-sub">تصوير واقعي • أسواق ومحلات يمنية • مشاة وحركة مرور • طرق حرض – ذمار وصنعاء – تعز</p>
         </div>
         <button class="btn" id="btnStart">انطلاق الرحلة</button>
       </div>
@@ -237,7 +274,7 @@
       <div class="cards" id="roadCards"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div class="hint">الكيبورد: W/▲ بنزين • S/▼ فرامل • A/◀ و D/▶ توجيه • H بوري • C كاميرا</div>
+        <div class="hint">الكيبورد: W/▲ بنزين • S/▼ فرامل • A/◀ و D/▶ توجيه • H بوري • C كاميرا • L إضاءة</div>
         <button class="btn" id="btnStart2">ابدأ الآن</button>
       </div>
     </div>
@@ -263,12 +300,18 @@
     ];
 
     const ROADS = [
-      { id: 'haradh_dhamar', name: 'طريق حرض – ذمار (85.40 كم)', desc: 'محطات وقود، أسواق شعبية، جزر وسطية صفراء وسوداء', lengthKm: 85.4, sky: 0x6ea8dc, fog: 0xa9c6e0 },
-      { id: 'sanaa_taiz', name: 'طريق صنعاء – تعز (120.0 كم)', desc: 'مرتفعات جبلية، منعطفات مزدحمة، لوحات إرشادية', lengthKm: 120.0, sky: 0x5d93c9, fog: 0x9cb9d6 }
+      { id: 'haradh_dhamar', name: 'طريق حرض – ذمار (85.40 كم)', desc: 'سوق شعبي، محطة حاتم، محلات ومشاة', lengthKm: 85.4 },
+      { id: 'sanaa_taiz', name: 'طريق صنعاء – تعز (120.0 كم)', desc: 'مرتفعات، أسواق مفتوحة، حركة مرور نشطة', lengthKm: 120.0 }
+    ];
+
+    const LIGHTING = [
+      { label: 'شمس الظهيرة', sky: 0x7cb3e3, fog: 0xc5d8e8, sunCol: 0xfff8eb, sunInt: 2.8, exp: 1.18 },
+      { label: 'غروب ذهبي', sky: 0xd98a54, fog: 0xe6b48a, sunCol: 0xffb36b, sunInt: 2.5, exp: 1.14 },
+      { label: 'مساء المدينة', sky: 0x16243b, fog: 0x22334f, sunCol: 0x9cc2ff, sunInt: 1.2, exp: 1.05 }
     ];
 
     const state = {
-      truckIdx: 0, roadIdx: 0, camMode: 0, soundOn: true,
+      truckIdx: 0, roadIdx: 0, camMode: 0, lightIdx: 0, soundOn: true,
       running: false, speed: 0, lateral: 0, distanceKm: 0, elapsed: 0
     };
 
@@ -277,22 +320,23 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 900);
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.2, 950);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const sun = new THREE.DirectionalLight(0xfff6e5, 2.3);
-    sun.position.set(60, 110, 45);
+    const sun = new THREE.DirectionalLight(0xfff8eb, 2.8);
+    sun.position.set(65, 115, 55);
     sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x8c7a62, 1.05));
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x7c6a53, 1.15));
 
-    // Audio (engine + horn)
     let audioCtx = null, engOsc = null, engGain = null;
     function initAudio() {
       if (audioCtx) return;
@@ -319,32 +363,59 @@
       o1.start(now); o2.start(now); o1.stop(now + 0.36); o2.stop(now + 0.36);
     }
 
-    // Build Yemen Taxi Single-Cab Truck (matches screenshot)
-    function makePlateTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 96;
+    function makeAsphaltTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(0, 0, 256, 96);
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6;
-      ctx.strokeRect(4, 4, 248, 88);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 36px Tajawal, sans-serif';
+      ctx.fillStyle = '#383e46'; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6500; i++) {
+        const v = 42 + ((i * 37) % 45);
+        ctx.fillStyle = `rgb(${v},${v},${v+3})`;
+        ctx.fillRect((i * 73) % 512, (i * 139) % 512, 2, 2);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      for (let y = 0; y < 512; y += 128) ctx.fillRect(250, y + 18, 12, 68);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 55);
+      return t;
+    }
+
+    function makeShopTexture(title, subtitle, accent) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#b99c77'; ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = accent; ctx.fillRect(0, 0, 512, 74);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Tajawal, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(title, 256, 38);
+      ctx.fillStyle = '#1f2937'; ctx.fillRect(28, 92, 456, 144);
+      for (let x = 44; x < 450; x += 62) {
+        ctx.fillStyle = ['#eab308', '#ef4444', '#22c55e', '#38bdf8', '#f97316'][(x / 62) | 0 % 5];
+        ctx.fillRect(x, 152, 46, 72);
+      }
+      ctx.fillStyle = '#f6df8c'; ctx.font = 'bold 22px Tajawal, sans-serif';
+      ctx.fillText(subtitle, 256, 118);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makePlateTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 0, 256, 96);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 248, 88);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px Tajawal, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('أجرة • 7741', 128, 50);
       return new THREE.CanvasTexture(c);
     }
 
     function makeAjraStripeTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 64;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 64;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 512, 64);
       ctx.fillStyle = '#dc2626';
       ctx.beginPath(); ctx.moveTo(40, 12); ctx.lineTo(54, 52); ctx.lineTo(26, 52); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(472, 12); ctx.lineTo(486, 52); ctx.lineTo(458, 52); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px Tajawal, sans-serif';
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px Tajawal, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('أ ج ر ة', 256, 34);
       return new THREE.CanvasTexture(c);
@@ -357,92 +428,77 @@
       truckGroup = new THREE.Group();
       wheels.length = 0;
       const spec = TRUCKS[state.truckIdx];
+      const paintMat = new THREE.MeshPhysicalMaterial({ color: spec.color, metalness: 0.35, roughness: 0.24, clearcoat: 0.9 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.78 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0b1629, roughness: 0.06, transparent: true, opacity: 0.85 });
 
-      const paintMat = new THREE.MeshPhysicalMaterial({ color: spec.color, metalness: 0.35, roughness: 0.25, clearcoat: 0.85 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.75 });
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0b1629, roughness: 0.08, transparent: true, opacity: 0.82 });
-
-      // Chassis & bed
       const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.55, 5.1), paintMat);
       chassis.position.set(0, 0.72, 0); chassis.castShadow = true;
       truckGroup.add(chassis);
 
-      // Bed walls (open cargo bed like screenshot)
-      const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 2.25), paintMat);
-      wallL.position.set(-0.98, 1.18, 1.38);
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 2.25), paintMat); wallL.position.set(-0.98, 1.18, 1.38);
       const wallR = wallL.clone(); wallR.position.x = 0.98;
-      const tailgate = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.52, 0.14), paintMat);
-      tailgate.position.set(0, 1.18, 2.46);
-      // Ajra stripe on tailgate
-      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.26), new THREE.MeshBasicMaterial({ map: makeAjraStripeTexture() }));
-      stripe.position.set(0, 1.24, 2.54);
-      // Blue plate
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.26), new THREE.MeshBasicMaterial({ map: makePlateTexture() }));
-      plate.position.set(-0.55, 0.76, 2.56);
+      const tailgate = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.52, 0.14), paintMat); tailgate.position.set(0, 1.18, 2.46);
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.26), new THREE.MeshBasicMaterial({ map: makeAjraStripeTexture() })); stripe.position.set(0, 1.24, 2.54);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.26), new THREE.MeshBasicMaterial({ map: makePlateTexture() })); plate.position.set(-0.55, 0.76, 2.56);
       truckGroup.add(wallL, wallR, tailgate, stripe, plate);
 
-      // Single Cab
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.05, 1.65), paintMat);
-      cab.position.set(0, 1.44, -0.58); cab.castShadow = true;
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.52, 0.12), glassMat);
-      windshield.position.set(0, 1.56, -1.4); windshield.rotation.x = 0.22;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.05, 1.65), paintMat); cab.position.set(0, 1.44, -0.58); cab.castShadow = true;
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.52, 0.12), glassMat); windshield.position.set(0, 1.56, -1.4); windshield.rotation.x = 0.22;
       truckGroup.add(cab, windshield);
 
-      // Spare tire mounted inside bed (matching screenshot)
       if (spec.spare) {
-        const spareTire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 12, 24), darkMat);
-        spareTire.position.set(0, 1.22, 0.92);
-        spareTire.rotation.y = Math.PI / 2;
-        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0xeab308 }));
-        strap.position.set(0, 1.35, 0.92);
+        const spareTire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 12, 24), darkMat); spareTire.position.set(0, 1.22, 0.92); spareTire.rotation.y = Math.PI / 2;
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0xeab308 })); strap.position.set(0, 1.35, 0.92);
         truckGroup.add(spareTire, strap);
       }
 
-      // Wheels
       const wGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.36, 18); wGeo.rotateZ(Math.PI / 2);
       [[-1.08, 0.48, -1.65], [1.08, 0.48, -1.65], [-1.08, 0.48, 1.65], [1.08, 0.48, 1.65]].forEach(([x, y, z], i) => {
         const g = new THREE.Group(); g.position.set(x, y, z);
-        const tire = new THREE.Mesh(wGeo, darkMat);
+        const tire = new THREE.Mesh(wGeo, darkMat); tire.castShadow = true;
         g.add(tire); truckGroup.add(g);
         wheels.push({ mesh: tire, pivot: g, front: i < 2 });
       });
-
       scene.add(truckGroup);
     }
 
-    // Build Yemen Corridor (road, yellow/black median curb, Hatem gas station, shops, mountains)
     let worldGroup = new THREE.Group();
-    function makeSignTexture(title, sub, bg = '#0f3d75') {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
-      ctx.strokeStyle = '#f6df8c'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 116);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Tajawal, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(title, 256, 48);
-      ctx.fillStyle = '#f6df8c'; ctx.font = 'bold 26px Tajawal, sans-serif';
-      ctx.fillText(sub, 256, 94);
-      return new THREE.CanvasTexture(c);
+    const pedestrians = [];
+    const traffic = [];
+
+    function createPerson(shirtHex, robeHex) {
+      const p = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 1.15, 10), new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.9 }));
+      body.position.y = 0.65; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), new THREE.MeshStandardMaterial({ color: 0x8d5b4c, roughness: 0.8 }));
+      head.position.y = 1.42;
+      const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.85 }));
+      scarf.position.y = 1.54;
+      p.add(body, head, scarf);
+      return p;
     }
 
     function buildWorld() {
       scene.remove(worldGroup);
       worldGroup = new THREE.Group();
-      const rSpec = ROADS[state.roadIdx];
-      scene.background = new THREE.Color(rSpec.sky);
-      scene.fog = new THREE.FogExp2(rSpec.fog, 0.0028);
+      pedestrians.length = 0;
+      traffic.length = 0;
 
-      // Desert/gravel ground
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800), new THREE.MeshStandardMaterial({ color: 0x9b8b74, roughness: 0.96 }));
+      const lSpec = LIGHTING[state.lightIdx];
+      scene.background = new THREE.Color(lSpec.sky);
+      scene.fog = new THREE.FogExp2(lSpec.fog, 0.0024);
+      sun.color.setHex(lSpec.sunCol); sun.intensity = lSpec.sunInt;
+      renderer.toneMappingExposure = lSpec.exp;
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800), new THREE.MeshStandardMaterial({ color: 0x9b8970, roughness: 0.96 }));
       ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05;
       worldGroup.add(ground);
 
-      // Asphalt road
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(24, 1400), new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.88 }));
-      road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -520);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(24, 1400), new THREE.MeshStandardMaterial({ map: makeAsphaltTexture(), roughness: 0.86 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -520); road.receiveShadow = true;
       worldGroup.add(road);
 
-      // Yellow/Black median curb (matches screenshot)
       const curbTexCanvas = document.createElement('canvas'); curbTexCanvas.width = 128; curbTexCanvas.height = 128;
       const cctx = curbTexCanvas.getContext('2d');
       cctx.fillStyle = '#eab308'; cctx.fillRect(0, 0, 128, 128);
@@ -456,44 +512,67 @@
       median.position.set(0, 0.22, -520);
       worldGroup.add(median);
 
-      // Hatem Gas Station on right side (like screenshot)
-      const station = new THREE.Group();
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(16, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
-      canopy.position.set(22, 5.2, -55);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.2), new THREE.MeshBasicMaterial({ map: makeSignTexture('محطة حاتم', 'وقود • ديزل • خدمة 24 ساعة', '#1e3a8a') }));
-      sign.position.set(22, 5.2, -49.9);
-      station.add(canopy, sign);
-      [16, 28].forEach(x => [-59, -51].forEach(z => {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 5.2, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-        p.position.set(x, 2.6, z); station.add(p);
-      }));
-      worldGroup.add(station);
+      const swR = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 1400), new THREE.MeshStandardMaterial({ color: 0xc8b9a3, roughness: 0.9 }));
+      swR.position.set(14.5, 0.11, -520);
+      const swL = swR.clone(); swL.position.x = -14.5;
+      worldGroup.add(swR, swL);
 
-      // Yemeni roadside buildings & signs
-      const bColors = [0xb69974, 0x9e8261, 0xc7ad8b, 0x7c654b];
-      for (let i = 0; i < 42; i++) {
-        const z = -i * 32 - 10;
-        const h = 7 + (i % 4) * 3.5;
-        const bR = new THREE.Mesh(new THREE.BoxGeometry(11, h, 14), new THREE.MeshStandardMaterial({ color: bColors[i % bColors.length], roughness: 0.92 }));
-        bR.position.set(21, h * 0.5, z);
-        worldGroup.add(bR);
+      const shopTitles = [
+        ['سوق حرض الشعبي', 'تمور • عسل • بهارات', '#b45309'],
+        ['محطة حاتم للوقود', 'ديزل • بنزين • غسيل', '#1d4ed8'],
+        ['ملبوسات اليمن', 'معاوز • شماغ • عطور', '#0f766e'],
+        ['مخبز ومطعم الأصالة', 'فطور يمني • شاي عدني', '#991b1b']
+      ];
 
-        if (i % 5 === 2) {
-          const board = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map: makeSignTexture(i % 2 ? 'صيدلية الشفاء' : 'سوق اليمن', 'حرض – ذمار', i % 2 ? '#0f766e' : '#0f3d75') }));
-          board.position.set(13.5, 4.5, z); board.rotation.y = -Math.PI / 2;
-          worldGroup.add(board);
+      for (let i = 0; i < 40; i++) {
+        const z = -i * 34 - 14;
+        const st = shopTitles[i % shopTitles.length];
+        const tex = makeShopTexture(st[0], st[1], st[2]);
+        const h = 7.5 + (i % 3) * 2.5;
+
+        const shopR = new THREE.Mesh(new THREE.BoxGeometry(10.5, h, 14), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+        shopR.position.set(22, h * 0.5, z); shopR.castShadow = true;
+        worldGroup.add(shopR);
+
+        const shopL = new THREE.Mesh(new THREE.BoxGeometry(10.5, h * 0.85, 14), new THREE.MeshStandardMaterial({ color: 0xa68b67, roughness: 0.92 }));
+        shopL.position.set(-22, h * 0.425, z);
+        worldGroup.add(shopL);
+
+        if (i % 2 === 0) {
+          const person = createPerson(i % 3 === 0 ? 0xf6df8c : 0xffffff, i % 2 === 0 ? 0x1e293b : 0x334155);
+          const side = i % 4 === 0 ? 1 : -1;
+          person.position.set(side * (13.6 + (i % 2) * 1.4), 0.22, z + 3);
+          worldGroup.add(person);
+          pedestrians.push({ mesh: person, baseX: person.position.x, phase: i * 0.9, dir: side });
         }
+      }
+
+      const tColors = [0xd97706, 0x0f172a, 0x1e3a8a, 0xe2e8f0, 0x991b1b];
+      for (let i = 0; i < 8; i++) {
+        const isBike = i % 4 === 3;
+        const veh = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(isBike ? 0.85 : 2.0, isBike ? 1.15 : 1.35, isBike ? 2.1 : 4.5),
+          new THREE.MeshStandardMaterial({ color: tColors[i % tColors.length], roughness: 0.35, metalness: 0.4 })
+        );
+        body.position.y = isBike ? 0.85 : 0.95; body.castShadow = true;
+        veh.add(body);
+        const lane = (i % 2 === 0) ? 5.6 : -5.6;
+        const z = -45 - i * 85;
+        veh.position.set(lane, 0, z);
+        worldGroup.add(veh);
+        traffic.push({ mesh: veh, lane, speed: lane > 0 ? 18 + (i % 3) * 4 : -24, isBike });
       }
 
       scene.add(worldGroup);
     }
 
-    // Controls
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
       if (e.code === 'KeyH') playHorn();
       if (e.code === 'KeyC') state.camMode = (state.camMode + 1) % 2;
+      if (e.code === 'KeyL') { state.lightIdx = (state.lightIdx + 1) % LIGHTING.length; buildWorld(); }
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -510,7 +589,6 @@
     bindHold('btnBrake', 'ArrowDown');
     document.getElementById('btnHorn').addEventListener('pointerdown', e => { e.preventDefault(); playHorn(); });
 
-    // Loop
     let last = performance.now();
     function loop(now) {
       requestAnimationFrame(loop);
@@ -519,6 +597,20 @@
 
       const spec = TRUCKS[state.truckIdx];
       const rSpec = ROADS[state.roadIdx];
+
+      pedestrians.forEach(p => {
+        p.mesh.position.z += (state.running ? state.speed * 0.45 : 0) * dt;
+        p.mesh.position.x = p.baseX + Math.sin(now * 0.002 + p.phase) * 1.1;
+        p.mesh.rotation.y = Math.cos(now * 0.002 + p.phase) > 0 ? Math.PI / 2 : -Math.PI / 2;
+        if (p.mesh.position.z > 30) p.mesh.position.z -= 1360;
+      });
+
+      traffic.forEach(t => {
+        const relSpd = (state.running ? state.speed : 0) - t.speed;
+        t.mesh.position.z += relSpd * dt;
+        if (t.mesh.position.z > 40) t.mesh.position.z -= 680;
+        if (t.mesh.position.z < -640) t.mesh.position.z += 680;
+      });
 
       if (state.running) {
         state.elapsed += dt;
@@ -536,15 +628,12 @@
         const steer = (left ? -1 : 0) + (right ? 1 : 0);
         state.lateral += steer * 7.8 * dt;
         state.lateral = Math.max(-9.8, Math.min(9.8, state.lateral));
+        state.distanceKm = Math.min(rSpec.lengthKm, state.distanceKm + (state.speed * dt) / 1000);
 
-        const distStep = (state.speed * dt) / 1000;
-        state.distanceKm = Math.min(rSpec.lengthKm, state.distanceKm + distStep);
-
-        // Scroll world props for infinite highway feel
         worldGroup.children.forEach(obj => {
           if (obj.geometry?.type === 'BoxGeometry' && obj.geometry.parameters.depth === 14) {
             obj.position.z += state.speed * dt;
-            if (obj.position.z > 40) obj.position.z -= 1344;
+            if (obj.position.z > 40) obj.position.z -= 1360;
           }
         });
 
@@ -561,11 +650,13 @@
         }
       }
 
+      const swayX = Math.sin(now * 0.0035) * 0.05;
+      const swayY = Math.cos(now * 0.005) * 0.04;
       if (state.camMode === 0) {
-        camera.position.set(state.lateral * 0.7, 6.2, 9.2);
-        camera.lookAt(state.lateral * 0.5, 1.4, -18);
+        camera.position.set(state.lateral * 0.7 + swayX, 6.1 + swayY, 9.2);
+        camera.lookAt(state.lateral * 0.5, 1.4, -20);
       } else {
-        camera.position.set(state.lateral, 2.35, -0.35);
+        camera.position.set(state.lateral + swayX * 0.5, 2.35 + swayY * 0.5, -0.35);
         camera.lookAt(state.lateral, 1.65, -28);
       }
 
@@ -609,6 +700,7 @@
     document.getElementById('btnStart2').onclick = startGame;
     document.getElementById('btnGarage').onclick = () => { state.running = false; document.getElementById('garageOverlay').classList.remove('hidden'); };
     document.getElementById('btnCam').onclick = () => { state.camMode = (state.camMode + 1) % 2; };
+    document.getElementById('btnTime').onclick = () => { state.lightIdx = (state.lightIdx + 1) % LIGHTING.length; buildWorld(); };
     document.getElementById('btnSound').onclick = e => { state.soundOn = !state.soundOn; e.target.textContent = state.soundOn ? '🔊' : '🔇'; };
 
     window.addEventListener('resize', () => {
